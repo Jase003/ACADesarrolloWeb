@@ -1,0 +1,6 @@
+# node_modules = carpeta gigante con el código descargado de las librerías.
+# No se sube al repositorio porque se puede regenerar con "npm install".
+node_modules
+
+# .env = archivo con contraseñas y datos secretos. NUNCA debe subirse.
+.env
