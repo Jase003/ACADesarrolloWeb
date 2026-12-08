@@ -12,18 +12,18 @@ Aplicación Cliente-Servidor desacoplada en 3 capas:
 
 ## 📊 Estado general
 
-| Paso | Descripción | Estado |
-|------|-------------|--------|
-| 1 | Verificar herramientas y crear estructura de carpetas | ✅ Completado |
-| 2 | Instalar PostgreSQL | ✅ Completado |
-| 3 | Crear la base de datos del proyecto | ✅ Completado |
-| 4 | Crear las tablas (SQL) | ✅ Completado |
-| 5 | Precargar datos (seeding) | ✅ Completado |
-| 6 | Inicializar el backend (Node + Express + dependencias) | ✅ Completado |
-| 7 | Configurar la conexión a la base de datos | ✅ Completado |
-| 8 | Construir el middleware de autorización (RBAC) | ✅ Completado |
-| 9 | Construir controladores y rutas (endpoints) | 👉 En progreso |
-| 10 | Probar el backend (QA con Postman/Thunder Client) | ⏳ Pendiente |
+| Paso | Descripción                                            | Estado        |
+| ---- | ------------------------------------------------------ | ------------- |
+| 1    | Verificar herramientas y crear estructura de carpetas  | ✅ Completado |
+| 2    | Instalar PostgreSQL                                    | ✅ Completado |
+| 3    | Crear la base de datos del proyecto                    | ✅ Completado |
+| 4    | Crear las tablas (SQL)                                 | ✅ Completado |
+| 5    | Precargar datos (seeding)                              | ✅ Completado |
+| 6    | Inicializar el backend (Node + Express + dependencias) | ✅ Completado |
+| 7    | Configurar la conexión a la base de datos              | ✅ Completado |
+| 8    | Construir el middleware de autorización (RBAC)         | ✅ Completado |
+| 9    | Construir controladores y rutas (endpoints)            | ✅ Completado |
+| 10   | Probar el backend (QA con Postman/Thunder Client)      | ✅ Completado |
 
 ## 📝 Detalle de los pasos
 
@@ -79,18 +79,59 @@ Tablas creadas en el esquema `public`:
 - Responde `401` (sin sesión), `403` (sin permiso) o `500` (error).
 - Verificación de sintaxis con `node --check`.
 
-### 👉 Paso 9 — Construir controladores y rutas (endpoints)
+### ✅ Paso 9 — Construir controladores y rutas (endpoints)
 
-- Pendiente: `authController.js`, `cursosController.js`, `leccionesController.js`.
-- Pendiente: `authRoutes.js`, `cursosRoutes.js`, `leccionesRoutes.js`.
-- Pendiente: archivo de entrada `src/index.js`.
+- Controladores: `authController.js`, `cursosController.js`, `leccionesController.js`.
+- Rutas: `authRoutes.js`, `cursosRoutes.js`, `leccionesRoutes.js`.
+- Servidor: archivo de entrada `src/index.js` (con CORS y `express.json`).
+- Corrección del typo `cros` → `cors` y agregado de scripts `dev` y `start`.
 
-### ⏳ Paso 10 — Probar el backend (QA)
+### ✅ Paso 10 — Probar el backend (QA)
 
-- Pendiente: al menos 6 pruebas en Postman/Thunder Client.
-- Validar respuestas exitosas (200, 201) y errores controlados (400, 401, 403, 404).
+- 8 pruebas ejecutadas en Thunder Client.
+- Códigos validados: 200, 201, 400, 401, 403 y 404.
+- Pruebas con los 3 usuarios de prueba (admin, instructor, estudiante).
+- Verificación del RBAC: 401 (sin header) y 403 (estudiante sin permiso).
 
-## 🔧 Actividades adicionales
+## 🧪 Pruebas de QA
 
-- Creación del repositorio **Git** y publicación en **GitHub** (`Jase003/ACADesarrolloWeb`).
-- Creación del archivo `README.md` del backend.
+### Entorno de pruebas
+
+- **URL base:** `http://localhost:3000`
+- **Herramienta:** Thunder Client (VS Code)
+
+### Usuarios de prueba
+
+| ID  | Email                     | Contraseña       | Rol           |
+| --- | ------------------------- | ---------------- | ------------- |
+| 1   | `admin@academia.com`      | `admin1234`      | Administrador |
+| 2   | `instructor@academia.com` | `instructor1234` | Instructor    |
+| 3   | `estudiante@academia.com` | `estudiante1234` | Estudiante    |
+
+### Pruebas principales (8)
+
+| #   | Método | Ruta              | Header            | Body                                                          | Código esperado |
+| --- | ------ | ----------------- | ----------------- | ------------------------------------------------------------- | --------------- |
+| 1   | POST   | `/api/login`      | —                 | `{ "email": "admin@academia.com", "password": "admin1234" }`  | **200**         |
+| 2   | POST   | `/api/login`      | —                 | `{ "email": "admin@academia.com" }`                           | **400**         |
+| 3   | POST   | `/api/login`      | —                 | `{ "email": "admin@academia.com", "password": "incorrecta" }` | **401**         |
+| 4   | GET    | `/api/cursos`     | —                 | —                                                             | **200**         |
+| 5   | POST   | `/api/cursos`     | `x-usuario-id: 1` | `{ "titulo": "Introducción a React", ... }`                   | **201**         |
+| 6   | POST   | `/api/cursos`     | _(sin header)_    | `{ "titulo": "Curso sin permiso" }`                           | **401**         |
+| 7   | POST   | `/api/cursos`     | `x-usuario-id: 3` | `{ "titulo": "Curso que no debe crearse" }`                   | **403**         |
+| 8   | GET    | `/api/cursos/999` | —                 | —                                                             | **404**         |
+
+### Pruebas extra (4)
+
+| #   | Método | Ruta                      | Header            | Código esperado |
+| --- | ------ | ------------------------- | ----------------- | --------------- |
+| 9   | POST   | `/api/cursos/1/lecciones` | `x-usuario-id: 2` | **201**         |
+| 10  | GET    | `/api/cursos/1`           | —                 | **200**         |
+| 11  | PUT    | `/api/cursos/1`           | `x-usuario-id: 1` | **200**         |
+| 12  | DELETE | `/api/cursos/1`           | `x-usuario-id: 1` | **200**         |
+
+### Resultado de las pruebas
+
+- **Códigos validados:** 200, 201, 400, 401, 403 y 404.
+- **RBAC verificado:** 401 (sin identificación) vs 403 (con identificación pero sin permiso).
+- Las 8 pruebas principales pasaron correctamente.
