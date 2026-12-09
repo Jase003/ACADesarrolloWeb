@@ -29,7 +29,12 @@ const app = express();
 // "app.use" = MÉTODO que aplica un middleware a TODAS las peticiones.
 // "cors()" = habilita el intercambio de recursos entre orígenes distintos
 //     (permite que el frontend, en otro puerto, hable con este backend).
-app.use(cors());
+app.use(cors({
+  origin: [
+    'http://localhost:5173', // Entorno de desarrollo (Vite)
+    'http://localhost:4173'  // Entorno de vista previa (Vite preview, sin "/" al final)
+  ]
+}));
 
 // Línea 7: aplicar el middleware global para leer JSON.
 // "express.json()" = middleware que PARSEA (interpreta) el cuerpo JSON de la petición
