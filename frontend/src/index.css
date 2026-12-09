@@ -1,0 +1,7 @@
+/* ============================================================
+   index.css — hoja de estilos principal.
+   ============================================================ */
+
+/* Importa TODO el framework Tailwind (genera las clases de utilidad).
+   "@import" = directiva CSS que incluye otro archivo de estilos. */
+@import "tailwindcss";
