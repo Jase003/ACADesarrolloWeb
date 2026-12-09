@@ -157,3 +157,21 @@ frontend/
 - **Componentes controlados:** inputs ligados al estado.
 - **Rutas protegidas:** guardián con `Navigate`.
 - **RBAC en el frontend:** mostrar/ocultar según `tienePermiso`.
+
+## 🚀 Instalación y ejecución
+
+1. Instalar dependencias:
+
+   ```bash
+   npm install
+   ```
+
+2. Ejecutar la aplicación según el modo:
+
+   | Comando | Descripción | URL |
+   |---------|-------------|-----|
+   | `npm run dev` | Servidor de **desarrollo** (recarga automática) | `http://localhost:5173` |
+   | `npm run build` | Genera la versión de **producción** (carpeta `dist/`) | — |
+   | `npm run preview` | Sirve localmente la versión de producción | `http://localhost:4173` |
+
+> ⚠️ Requiere que el **backend** esté corriendo en `http://localhost:3000`.
