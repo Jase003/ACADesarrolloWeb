@@ -11,8 +11,7 @@ export default function Login() {
 
   // Contexto: usuario e iniciarSesion.
   const { usuario, iniciarSesion } = useAuth();
-
-  // FUNCIÓN: manejarSubmit → enviar credenciales.
+  
   // FUNCIÓN: manejarSubmit → enviar credenciales con control de errores.
   async function manejarSubmit(evento) {
     evento.preventDefault();
