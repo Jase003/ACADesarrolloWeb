@@ -55,7 +55,32 @@ npm run dev   # http://localhost:5173
 - Rutas y botones protegidos según el rol.
 - Diseño responsive.
 
-## 🔜 Mejoras futuras (backlog)
+## 🔜 Backlog (mejoras futuras)
 
-- Refactor de categorías → tabla catálogo (normalización).
-- Editar perfil de usuario.
+### 1. Refactor de categorías → tabla catálogo
+
+- **Problema:** `cursos.categoria` es texto libre, lo que causa inconsistencias (espacios, mayúsculas).
+- **Solución:** crear una tabla `categorias` (`id`, `nombre UNIQUE`) y cambiar `cursos.categoria` por `cursos.categoria_id` (llave foránea).
+- **Impacto:** toca las 3 capas (base de datos, backend y frontend).
+- **Prioridad:** media (normalización de datos).
+
+### 2. Editar perfil de usuario
+
+- **Problema:** el botón "Editar perfil" del menú de usuario no tiene funcionalidad.
+- **Solución:** crear un formulario para editar nombre, email y contraseña.
+- **Impacto:** backend (endpoint `PUT /api/usuarios/:id`) + frontend (vista de perfil).
+- **Prioridad:** baja (no es crítico para el MVP).
+
+### 3. Hash de contraseñas (bcrypt)
+
+- **Problema:** las contraseñas se guardan en **texto plano** (simplificación educativa).
+- **Solución:** usar `bcrypt` para guardar el hash de la contraseña en lugar del texto plano.
+- **Impacto:** base de datos (seeding) + backend (registro y login).
+- **Prioridad:** alta (seguridad).
+
+### 4. Autenticación con tokens JWT
+
+- **Problema:** la autenticación usa un header simple `x-usuario-id` (fácil de suplantar).
+- **Solución:** emitir un **token JWT** al iniciar sesión y validarlo en el middleware.
+- **Impacto:** backend (login + middleware `autorizar`) + frontend (guardar y enviar el token).
+- **Prioridad:** alta (seguridad).
