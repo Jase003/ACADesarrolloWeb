@@ -16,7 +16,7 @@ export default function Layout() {
       <Navbar />
       {/* "main" = contenido principal. "max-w-4xl mx-auto" = centrado con ancho máximo.
           "p-4" = padding. */}
-      <main className="max-w-4xl mx-auto p-4">
+      <main className="max-w-4xl mx-auto p-12">
         {/* Outlet = aquí se renderiza la página actual según la ruta. */}
         <Outlet />
       </main>
