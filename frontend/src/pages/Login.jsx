@@ -1,30 +1,37 @@
-import { useState } from 'react'
-import { useNavigate, Link } from 'react-router'
-import { post } from '../utils/api.js'
-import { useAuth } from '../context/AuthContext.jsx'
+import { useState } from "react";
+import { useNavigate, Link } from "react-router";
+import { post } from "../utils/api.js";
+import { useAuth } from "../context/AuthContext.jsx";
 
 export default function Login() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState(null)
-  const navigate = useNavigate()
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   // Contexto: usuario e iniciarSesion.
-  const { usuario, iniciarSesion } = useAuth()
+  const { usuario, iniciarSesion } = useAuth();
 
   // FUNCIÓN: manejarSubmit → enviar credenciales.
+  // FUNCIÓN: manejarSubmit → enviar credenciales con control de errores.
   async function manejarSubmit(evento) {
-    evento.preventDefault()
-    setError(null)
+    evento.preventDefault();
+    setError(null);
 
-    const respuesta = await post('/login', { email, password })
-    const datos = await respuesta.json()
+    try {
+      const respuesta = await post("/login", { email, password });
+      const datos = await respuesta.json();
 
-    if (respuesta.ok) {
-      iniciarSesion(datos)
-      navigate('/cursos')
-    } else {
-      setError(datos.error || 'Error al iniciar sesión')
+      if (respuesta.ok) {
+        iniciarSesion(datos);
+        navigate("/cursos");
+      } else {
+        setError(datos.error || "Error al iniciar sesión");
+      }
+    } catch (err) {
+      setError(
+        "No se pudo conectar con el servidor. Verifica que el backend esté corriendo.",
+      );
     }
   }
 
@@ -34,9 +41,10 @@ export default function Login() {
       <div className="min-h-[calc(100vh-6rem)] flex items-center justify-center flex-col">
         {/* Ícono de bienvenida. */}
         <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center">
-            👋
-          
-          <h1 className="text-2xl font-bold text-gray-900">¡Ya has iniciado sesión!</h1>
+          👋
+          <h1 className="text-2xl font-bold text-gray-900">
+            ¡Ya has iniciado sesión!
+          </h1>
           <p className="text-gray-600 mt-2 mb-5">Hola, {usuario.nombre}</p>
           <Link
             to="/cursos"
@@ -46,7 +54,7 @@ export default function Login() {
           </Link>
         </div>
       </div>
-    )
+    );
   }
 
   // Formulario de login (mejorado).
@@ -68,7 +76,9 @@ export default function Login() {
           {/* Campo email con etiqueta. */}
           <div>
             {/* "label" = etiqueta accesible del campo. */}
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Email
+            </label>
             <input
               type="email"
               placeholder="tu@email.com"
@@ -82,7 +92,9 @@ export default function Login() {
 
           {/* Campo contraseña con etiqueta. */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Contraseña
+            </label>
             <input
               type="password"
               placeholder="••••••••"
@@ -112,10 +124,12 @@ export default function Login() {
 
         {/* Pie de la tarjeta. */}
         <p className="text-center text-sm text-gray-500 mt-6">
-          ¿Prefieres explorar sin cuenta?{' '}
-          <Link to="/cursos" className="text-blue-600 hover:underline">Ver cursos</Link>
+          ¿Prefieres explorar sin cuenta?{" "}
+          <Link to="/cursos" className="text-blue-600 hover:underline">
+            Ver cursos
+          </Link>
         </p>
       </div>
     </div>
-  )
+  );
 }

@@ -39,10 +39,7 @@ export default function Inicio() {
         setError(datos.error || "Error al iniciar sesión");
       }
     } catch (err) {
-      // Error de CONEXIÓN (backend apagado, red, CORS...): mensaje genérico.
-      setError(
-        "No se pudo conectar con el servidor. Verifica que el backend esté corriendo. [" + respuesta.status + " | " + respuesta.statusText + "]",
-      );
+      setError("No se pudo conectar con el servidor. Verifica que el backend esté corriendo.");
     }
   }
 
