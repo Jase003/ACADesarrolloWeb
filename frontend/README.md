@@ -1,97 +1,48 @@
-# 📋 Progreso del Frontend — Academia de Cursos
+# Frontend — Academia de Cursos
 
-Documentación del proceso de construcción del **frontend** (React + Vite + Tailwind) del proyecto ACA de Desarrollo Web.
+Interfaz web construida con **React + Vite + React Router + Tailwind CSS**. Consume la API REST del backend y aplica seguridad **RBAC** en rutas y botones.
 
-## 🎯 Arquitectura
+## 🧰 Tecnologías
 
-El frontend consume la API REST del backend (documentado en `backend/PROGRESO.md`).
+| Tecnología | Propósito |
+|------------|-----------|
+| React | Interfaces de usuario |
+| Vite | Build y servidor de desarrollo |
+| React Router | Navegación (SPA) |
+| Tailwind CSS | Estilos *utility-first* |
 
-- **Frontend:** React + Vite + React Router + Tailwind CSS (este documento)
-- **Backend:** API REST con Node.js + Express
-- **Base de datos:** PostgreSQL
+## 🚀 Instalación y ejecución
 
-## 📊 Estado general
+```bash
+npm install
+```
 
-| Paso | Descripción | Estado |
-|------|-------------|--------|
-| 1 | Crear proyecto Vite + React | ✅ Completado |
-| 2 | Instalar React Router + Tailwind CSS | ✅ Completado |
-| 3 | Utilidades (URL base, localStorage, tienePermiso) | ✅ Completado |
-| 4 | Estructura de rutas y navegación | ✅ Completado |
-| 5 | Vista de Login (con Context) | ✅ Completado |
-| 6 | Catálogo de cursos (conteo, buscador, filtro) | ✅ Completado |
-| 7 | Detalle de curso (temario + lecciones) | ✅ Completado |
-| 8 | Formulario crear/editar curso | ✅ Completado |
-| 9 | Rutas protegidas + botones por permiso | ✅ Completado |
-| 10 | Pruebas QA del frontend | ✅ Completado |
+| Comando | Descripción | URL |
+|---------|-------------|-----|
+| `npm run dev` | Servidor de desarrollo | `http://localhost:5173` |
+| `npm run build` | Genera producción (`dist/`) | — |
+| `npm run preview` | Sirve producción | `http://localhost:4173` |
 
-## 📝 Detalle de los pasos
+> ⚠️ Requiere el backend corriendo en `http://localhost:3000`.
 
-### ✅ Paso 1 — Crear proyecto Vite + React
+## 👤 Usuarios de prueba
 
-- Inicialización con `npm create vite@latest` (plantilla React).
-- Conceptos: SPA, scaffolding, template.
+| Email | Contraseña | Rol |
+|-------|------------|-----|
+| `admin@academia.com` | `admin1234` | Administrador |
+| `instructor@academia.com` | `instructor1234` | Instructor |
+| `estudiante@academia.com` | `estudiante1234` | Estudiante |
 
-### ✅ Paso 2 — Instalar React Router y Tailwind CSS
+## 📁 Estructura
 
-- Instalación de `react-router` y `tailwindcss` + `@tailwindcss/vite`.
-- Configuración del plugin de Tailwind en `vite.config.js`.
+```
+frontend/src/
+├── components/   # Layout, Navbar, MenuHamburguesa, RutaProtegida
+├── context/      # AuthContext (estado global)
+├── pages/        # Inicio, Login, Cursos, CursoDetalle, CursoFormulario, AcercaDe
+└── utils/        # auth, permisos, api
+```
 
-### ✅ Paso 3 — Utilidades
+## 📚 Documentación del proceso
 
-- `utils/auth.js`: localStorage (guardar/leer/borrar usuario).
-- `utils/permisos.js`: `tienePermiso(permiso)` con comodines `*`.
-- `utils/api.js`: funciones `get`, `post`, `put`, `del` (envían `x-usuario-id`).
-
-### ✅ Paso 4 — Estructura de rutas y navegación
-
-- `main.jsx` (BrowserRouter + AuthProvider) y `App.jsx` (rutas).
-- `Layout.jsx` (plantilla) y `Navbar.jsx` (navegación).
-
-### ✅ Paso 5 — Vista de Login y estado global
-
-- `Login.jsx` con estados y componentes controlados.
-- `context/AuthContext.jsx` (Context API) para estado global.
-
-### ✅ Paso 6 — Catálogo de cursos
-
-- `Cursos.jsx` con listado, conteo, buscador y filtro por categoría.
-- Carga de datos con `useEffect`.
-
-### ✅ Paso 7 — Detalle de curso y lecciones
-
-- `CursoDetalle.jsx` con temario, crear y eliminar lecciones (por permiso).
-
-### ✅ Paso 8 — Formulario crear/editar curso
-
-- `CursoFormulario.jsx` con detección de modo (crear/editar) y prefill.
-
-### ✅ Paso 9 — Rutas protegidas y botones por permiso
-
-- `RutaProtegida.jsx` (guardián).
-- Botones por permiso y menú de usuario.
-
-### ✅ Paso 10 — Pruebas QA del frontend
-
-- 26 pruebas ejecutadas en producción (build + preview).
-- Cobertura: autenticación, catálogo, detalle, CRUD, RBAC y responsive.
-
-## 🧪 Pruebas QA del frontend
-
-| Bloque | Pruebas | Resultado |
-|--------|---------|-----------|
-| Autenticación | 3 | ✅ 3/3 |
-| Catálogo | 6 | ✅ 6/6 |
-| Detalle y lecciones | 5 | ✅ 5/5 |
-| CRUD | 3 | ✅ 3/3 |
-| RBAC | 5 | ✅ 5/5 |
-| Páginas generales | 4 | ✅ 4/4 |
-
-**Total: 26/26 pruebas aprobadas.**
-
-## ➕ Funcionalidades extra
-
-- Landing page con diseño *split* (texto + login).
-- Página de documentación `/acerca`.
-- Menú de usuario desplegable.
-- Navbar responsive (menú unificado en móvil).
+Ver [PROGRESO.md](PROGRESO.md) para el detalle de los 10 pasos y las pruebas QA.
