@@ -4,8 +4,11 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from '../context/AuthContext.jsx';
+import { useNavigate } from 'react-router';
 
 export default function MenuHamburguesa() {
+  const navigate = useNavigate();
+  
   // ESTADO: menú abierto/cerrado (Boolean).
   const [isOpen, setIsOpen] = useState(false);
 
@@ -55,7 +58,7 @@ export default function MenuHamburguesa() {
 
           {/* Cerrar sesión (tu estilo rojo). */}
           <button
-            onClick={salir}
+            onClick={() => { salir(); navigate('/acerca'); }}
             className="my-2 block w-full text-left px-4 py-2 bg-red-600 font-bold hover:bg-red-500 hover:text-white rounded-xl"
           >
             Cerrar sesión

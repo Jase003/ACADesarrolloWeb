@@ -3,12 +3,14 @@
 // ============================================================
 
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { tienePermiso } from '../utils/permisos.js';
 import MenuHamburguesa from './MenuHamburguesa.jsx';
 
 export default function Navbar() {
+  const navigate = useNavigate();
+
   // Contexto: usuario y salir (para el menú móvil).
   const { usuario, salir } = useAuth();
 
@@ -45,7 +47,7 @@ export default function Navbar() {
           {usuario ? (
             <MenuHamburguesa />
           ) : (
-            <Link to="/login" className="hover:underline">Login</Link>
+            <Link to="/" className="hover:underline">Login</Link>
           )}
         </div>
       </div>
@@ -66,7 +68,7 @@ export default function Navbar() {
           {/* --- Usuario --- */}
           {usuario ? (
             <button
-              onClick={() => { salir(); setMenuAbierto(false); }}
+              onClick={() => { salir(); setMenuAbierto(false); navigate('/acerca'); }}
               className="block w-full text-left px-4 py-2 text-red-300 hover:bg-red-500 hover:text-white rounded-xl"
             >
               Cerrar sesión
