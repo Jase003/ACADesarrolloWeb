@@ -1,19 +1,4 @@
 -- ============================================================
--- seed.sql — Precarga de datos (seeding) de "Academia de Cursos"
--- ------------------------------------------------------------
--- CÓMO USARLO:
---   1. Primero ejecuta "schema.sql" (crea las tablas vacías).
---   2. Luego ejecuta este archivo en el Query Tool de pgAdmin.
---
--- Este script inserta:
---   - 3 roles (Administrador, Instructor, Estudiante).
---   - 6 permisos (formato dominio:entidad:accion).
---   - 3 usuarios de prueba (uno por cada rol).
---   - Las relaciones usuario↔rol y rol↔permiso.
---   - Cursos y lecciones de ejemplo para la demo.
--- ============================================================
-
--- ============================================================
 -- 1. ROLES
 --    Como las tablas están recién creadas, los ids serán 1, 2 y 3.
 -- ============================================================
@@ -40,14 +25,14 @@ INSERT INTO permisos (clave, descripcion) VALUES
 --    ⚠️ Las contraseñas están en texto plano, igual que la lógica
 --       actual del login. Son solo para pruebas.
 --
---    admin@academia.com      / admin123
---    instructor@academia.com / instructor123
---    estudiante@academia.com / estudiante123
+--    admin@academia.com      / admin1234
+--    instructor@academia.com / instructor1234
+--    estudiante@academia.com / estudiante1234
 -- ============================================================
 INSERT INTO usuarios (nombre, email, password) VALUES
-    ('Admin',       'admin@academia.com',      'admin123'),
-    ('Instructor',  'instructor@academia.com', 'instructor123'),
-    ('Estudiante',  'estudiante@academia.com', 'estudiante123');
+    ('Admin Test',       'admin@academia.com',      'admin1234'),
+    ('Instructor Test',  'instructor@academia.com', 'instructor1234'),
+    ('Estudiante Test',  'estudiante@academia.com', 'estudiante1234');
 
 -- ============================================================
 -- 4. RELACIÓN usuario ↔ rol
