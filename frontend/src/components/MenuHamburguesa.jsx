@@ -58,7 +58,7 @@ export default function MenuHamburguesa() {
 
           {/* Cerrar sesión (tu estilo rojo). */}
           <button
-            onClick={() => { salir(); navigate('/acerca'); }}
+            onClick={() => { salir(); navigate('/'); }}
             className="my-2 block w-full text-left px-4 py-2 bg-red-600 font-bold hover:bg-red-500 hover:text-white rounded-xl"
           >
             Cerrar sesión

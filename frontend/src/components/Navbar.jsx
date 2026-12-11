@@ -68,7 +68,7 @@ export default function Navbar() {
           {/* --- Usuario --- */}
           {usuario ? (
             <button
-              onClick={() => { salir(); setMenuAbierto(false); navigate('/acerca'); }}
+              onClick={() => { salir(); setMenuAbierto(false); navigate('/'); }}
               className="block w-full text-left px-4 py-2 text-red-300 hover:bg-red-500 hover:text-white rounded-xl"
             >
               Cerrar sesión

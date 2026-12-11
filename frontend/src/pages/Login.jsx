@@ -23,7 +23,7 @@ export default function Login() {
 
       if (respuesta.ok) {
         iniciarSesion(datos);
-        navigate("/cursos");
+        navigate("/acerca");
       } else {
         setError(datos.error || "Error al iniciar sesión");
       }
