@@ -87,24 +87,23 @@ export default function AcercaDe() {
       {/* ================= DATOS DE ENTREGA ================= */}
       <section>
         <h2 className="text-2xl font-bold text-gray-900 mb-3">
-          📋 Datos de entrega (ACA)
+          📋 Datos de entrega (ACA · Pitch)
         </h2>
         <div className="bg-white rounded-xl shadow p-6 grid gap-3 sm:grid-cols-2">
-          {/* ⚠️ Reemplaza estos valores por tus datos reales. */}
           <p>
-            <strong>Estudiante:</strong> [Tu nombre]
+            <strong>Estudiante:</strong> [Juan Sebastian Quintero Vivas]
           </p>
           <p>
             <strong>Materia:</strong> Desarrollo Web
           </p>
           <p>
-            <strong>Institución:</strong> [Tu universidad]
+            <strong>Institución:</strong> [Corporación Unificada Nacional de Educación Superior]
           </p>
           <p>
-            <strong>Profesor:</strong> [Nombre del profesor]
+            <strong>Profesor:</strong> [Pedro Daniel Ospina Arias]
           </p>
           <p>
-            <strong>Fecha de entrega:</strong> [Fecha]
+            <strong>Fecha de entrega:</strong> [28/12/2026 - 03/01/2027]
           </p>
           <p>
             <strong>Repositorio:</strong>{" "}
