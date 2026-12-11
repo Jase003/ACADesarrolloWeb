@@ -1,32 +1,31 @@
-// ============================================================
-// components/RutaProtegida.jsx — guardián de rutas por permiso.
-// ============================================================
+// Protege una ruta: exige sesión y un permiso concreto.
 
-// Importar Navigate (redirigir).
+// import = palabra que importa; Navigate = componente de react-router que redirige a otra ruta
 import { Navigate } from "react-router";
-
-// Importar el contexto (usuario) y la utilidad de permisos.
+// import = importa; useAuth = hook que lee el contexto de autenticación
 import { useAuth } from "../context/AuthContext.jsx";
+// import = importa; tienePermiso = función que verifica permisos
 import { tienePermiso } from "../utils/permisos.js";
 
-// Componente RutaProtegida.
-// PARÁMETROS (props):
-//   "permiso" = String (ej. "academia:curso:crear").
-//   "children" = la página que envolveremos (JSX).
+// export default = exporta el componente por defecto
+// function = declara el componente; RutaProtegida = protege una ruta según el permiso
+// props: permiso = permiso requerido; children = la página a mostrar si tiene acceso
 export default function RutaProtegida({ permiso, children }) {
-  // Leer el usuario del contexto.
+  // useAuth() = hook que devuelve el valor del contexto; { usuario } = desestructuración para tomar el usuario
   const { usuario } = useAuth();
 
-  // CASO 1: no hay sesión → redirigir al login.
+  // if = condicional; ! = negación; !usuario = "si no hay sesión"
   if (!usuario) {
+    // Navigate = redirige; to="/login" = destino; replace = reemplaza la entrada en el historial (no permite volver atrás)
     return <Navigate to="/login" replace />;
   }
 
-  // CASO 2: hay sesión pero NO tiene el permiso → redirigir al catálogo.
+  // if = condicional; !tienePermiso(permiso) = "si NO tiene el permiso requerido"
   if (!tienePermiso(permiso)) {
+    // Navigate = redirige al catálogo de cursos
     return <Navigate to="/cursos" replace />;
   }
 
-  // CASO 3: tiene el permiso → mostrar la página (children).
+  // return = devuelve los children (renderiza la página protegida)
   return children;
 }

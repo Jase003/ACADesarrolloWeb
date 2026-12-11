@@ -1,31 +1,19 @@
-// ============================================================
-// routes/leccionesRoutes.js
-// Propósito: definir las rutas de lecciones (protegidas).
-// ============================================================
+// Rutas de lecciones.
 
-// Importar express y crear un Router.
-const express = require('express');
+// const = palabra que declara una constante; require = función que importa un módulo
+const express = require('express'); // express = framework web
+// express.Router() = método que crea un router (mini-enrutador para agrupar rutas)
 const router = express.Router();
 
-// Importar el middleware de autorización.
+// const = declara; require = importa el middleware de autorización de permisos
 const autorizar = require('../middlewares/autorizar');
 
-// Importar las 2 funciones del controlador de lecciones.
+// const = declara; { crearLeccion, eliminarLeccion } = desestructuración: importa las 2 funciones del controlador
 const { crearLeccion, eliminarLeccion } = require('../controllers/leccionesController');
 
-// ------------------------------------------------------------
-// RUTAS PROTEGIDAS
-// ------------------------------------------------------------
+// Rutas protegidas: autorizar(permiso) valida el permiso ANTES de ejecutar el controlador
+router.post('/cursos/:id/lecciones', autorizar('academia:leccion:crear'), crearLeccion);    // Crea una lección en un curso
+router.delete('/lecciones/:id', autorizar('academia:leccion:eliminar'), eliminarLeccion);   // Elimina una lección
 
-// POST /cursos/:id/lecciones → crear una lección dentro de un curso.
-// (Se montará en "/api", quedando "/api/cursos/:id/lecciones".)
-// Nota: aquí ":id" es el id del CURSO.
-router.post('/cursos/:id/lecciones', autorizar('academia:leccion:crear'), crearLeccion);
-
-// DELETE /lecciones/:id → eliminar una lección por su id.
-// (Se montará en "/api", quedando "/api/lecciones/:id".)
-// Nota: aquí ":id" es el id de la LECCIÓN.
-router.delete('/lecciones/:id', autorizar('academia:leccion:eliminar'), eliminarLeccion);
-
-// Exportar el router.
+// module.exports = exporta el router
 module.exports = router;

@@ -1,96 +1,91 @@
-// ============================================================
-// controllers/leccionesController.js
-// Propósito: lógica de negocio para las lecciones.
-// ============================================================
+// Controlador de lecciones.
 
-// Línea 1: importar el pool de conexiones.
-// "require" = FUNCIÓN que importa un módulo.
-// "('../config/db')" = ARGUMENTO (String): ruta relativa a db.js.
-const pool = require('../config/db');
+// const = palabra que declara una constante; require = función que importa un módulo
+const pool = require('../config/db'); // pool = pool de conexiones a PostgreSQL
 
-// ------------------------------------------------------------
-// FUNCIÓN: crearLeccion(req, res)
-// Maneja POST /api/cursos/:id/lecciones → crea una lección en un curso.
-// ------------------------------------------------------------
+// async = función asíncrona (permite await); function = declara la función
+// crearLeccion = maneja POST /api/cursos/:id/lecciones (crea una lección dentro de un curso)
+// req = petición, res = respuesta
+// req.params = parámetros de la URL; req.body = body de la petición
 async function crearLeccion(req, res) {
-  // Desestructuración CON RENOMBRADO: tomamos "req.params.id" y lo guardamos
-  // en una variable llamada "cursoId" (porque en ESTA ruta, :id es el id del CURSO).
-  // TIPO: String.
+  // const = declara; { id: cursoId } = desestructuración CON RENOMBRADO:
+  // extrae la propiedad "id" de la URL y la guarda en una variable llamada "cursoId"
   const { id: cursoId } = req.params;
-
-  // Desestructuración de req.body: campos de la lección.
-  // TIPO: todos String (o undefined si no vienen).
+  // const = declara; { titulo, contenido, video_url, orden } = desestructuración del body (extrae esos campos)
   const { titulo, contenido, video_url, orden } = req.body;
 
-  // Validación: el título de la lección es obligatorio.
+  // if = condicional; ! = negación; !titulo = "si no hay título" (campo obligatorio)
   if (!titulo) {
-    // Código 400 (Solicitud incorrecta).
+    // return = devuelve; .status(400) = código HTTP 400 (solicitud incorrecta); .json = responde en JSON
     return res.status(400).json({ error: 'El título de la lección es obligatorio' });
   }
 
+  // try = intenta ejecutar el bloque; catch = captura errores
   try {
-    // PRIMERO: verificar que el curso (padre) existe.
-    // Consulta parametrizada: buscamos solo el id del curso.
+    // const = declara; cursoResult = guarda el resultado; await = espera la promesa
+    // pool = pool de conexiones; .query() = ejecuta una consulta SQL
+    // SELECT id = solo el id; WHERE id = $1 = filtra por el id del curso (verifica que el curso exista)
     const cursoResult = await pool.query(
       'SELECT id FROM cursos WHERE id = $1',
-      // ARGUMENTO: Array con el id del curso.
-      [cursoId]
+      [cursoId] // [cursoId] = valor que reemplaza $1
     );
 
-    // Si el curso no existe...
+    // if = condicional; .length === 0 = "si no hay filas" (el curso no existe)
     if (cursoResult.rows.length === 0) {
-      // Código 404 (No encontrado): no podemos crear la lección sin su curso.
+      // .status(404) = código HTTP 404 (no encontrado); .json = responde en JSON
       return res.status(404).json({ error: 'Curso no encontrado' });
     }
 
-    // SEGUNDO: insertar la lección.
-    // "contenido ?? null" = si "contenido" es null/undefined, guardamos null (String o null).
-    // "video_url ?? null" = igual para el video.
-    // "orden ?? 0" = si no viene "orden", guardamos 0 (Number), el default de la tabla.
+    // const = declara; result = guarda el resultado; await = espera la promesa
+    // INSERT INTO = inserta la lección; VALUES = valores; RETURNING * = devuelve la fila insertada
     const result = await pool.query(
       `INSERT INTO lecciones (curso_id, titulo, contenido, video_url, orden)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
-      // ARGUMENTO: Array con los 5 valores en orden de los placeholders.
+      // ?? = operador que devuelve el valor de la derecha si el de la izquierda es null/undefined
+      // ej. contenido ?? null = si "contenido" no viene, guarda null; orden ?? 0 = si no viene, guarda 0
       [cursoId, titulo, contenido ?? null, video_url ?? null, orden ?? 0]
     );
 
-    // Código 201 (Creado) con la lección insertada (Object).
+    // return = devuelve; .status(201) = código HTTP 201 (creado)
+    // .json(result.rows[0]) = envía la lección insertada (primera fila) en JSON
     return res.status(201).json(result.rows[0]);
-  } catch (err) {
+  } catch (err) { // catch = si hubo error
+    // .status(500) = código HTTP 500 (error interno); .json = responde en JSON
     return res.status(500).json({ error: 'Error al crear la lección' });
   }
 }
 
-// ------------------------------------------------------------
-// FUNCIÓN: eliminarLeccion(req, res)
-// Maneja DELETE /api/lecciones/:id → elimina una lección.
-// ------------------------------------------------------------
+// async = función asíncrona; function = declara la función
+// eliminarLeccion = maneja DELETE /api/lecciones/:id (elimina una lección)
+// req = petición, res = respuesta; req.params = parámetros de la URL
 async function eliminarLeccion(req, res) {
-  // "id" = el parámetro de la URL. En ESTA ruta, :id es el id de la LECCIÓN.
-  // TIPO: String.
+  // const = declara; { id } = desestructuración (extrae el id de la lección desde la URL)
   const { id } = req.params;
 
+  // try = intenta ejecutar; catch = captura errores
   try {
-    // Consulta: eliminar la lección por su id.
-    // "RETURNING id" = devuelve el id de la fila borrada (para saber si existía).
+    // const = declara; result = guarda el resultado; await = espera la promesa
+    // pool.query = ejecuta la consulta; DELETE FROM = elimina la fila
+    // WHERE id = $1 = la fila con ese id; RETURNING id = devuelve el id de la fila eliminada
     const result = await pool.query(
       'DELETE FROM lecciones WHERE id = $1 RETURNING id',
-      // ARGUMENTO: Array con el id de la lección.
-      [id]
+      [id] // [id] = valor que reemplaza $1
     );
 
-    // Si no se borró nada → no existía.
+    // if = condicional; .length === 0 = "si no se eliminó ninguna fila" (la lección no existía)
     if (result.rows.length === 0) {
+      // .status(404) = código HTTP 404 (no encontrado); .json = responde en JSON
       return res.status(404).json({ error: 'Lección no encontrada' });
     }
 
-    // Código 200 con mensaje de confirmación.
+    // return = devuelve; .status(200) = éxito; .json = envía un mensaje de confirmación en JSON
     return res.status(200).json({ mensaje: 'Lección eliminada correctamente' });
-  } catch (err) {
+  } catch (err) { // catch = si hubo error
+    // .status(500) = código HTTP 500 (error interno); .json = responde en JSON
     return res.status(500).json({ error: 'Error al eliminar la lección' });
   }
 }
 
-// Exportar las 2 funciones dentro de un Object.
+// module.exports = exporta un objeto con las 2 funciones
 module.exports = { crearLeccion, eliminarLeccion };

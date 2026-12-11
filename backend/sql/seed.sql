@@ -22,8 +22,7 @@ INSERT INTO permisos (clave, descripcion) VALUES
 
 -- ============================================================
 -- 3. USUARIOS DE PRUEBA (uno por rol)
---    ⚠️ Las contraseñas están en texto plano, igual que la lógica
---       actual del login. Son solo para pruebas.
+--    Contraseñas en texto plano (solo para pruebas).
 --
 --    admin@academia.com      / admin1234
 --    instructor@academia.com / instructor1234

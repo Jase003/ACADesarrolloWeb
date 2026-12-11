@@ -1,45 +1,41 @@
-// ============================================================
-// context/AuthContext.jsx — estado GLOBAL de autenticación.
-// ============================================================
+// Estado global de autenticación (Context API de React).
 
-// Importar las funciones de Context y useState.
+// import = palabra que importa; createContext = crea un contexto; useContext = lee un contexto; useState = crea un estado
 import { createContext, useContext, useState } from 'react'
-
-// Importar las utilidades de sesión.
+// import = importa las utilidades de sesión (guardar, leer, borrar en localStorage)
 import { guardarUsuario, obtenerUsuario, cerrarSesion } from '../utils/auth.js'
 
-// 1) CREAR el contexto (el "tablón de anuncios" compartido).
-// "createContext(null)" = crea un contexto cuyo valor inicial es null.
+// const = declara; createContext(null) = crea el contexto compartido (su valor inicial es null)
 const AuthContext = createContext(null)
 
-// 2) El PROVIDER (proveedor): guarda el usuario en ESTADO y lo comparte.
-// PARÁMETRO "children": los componentes hijos que estarán "dentro".
+// export = exporta la función; AuthProvider = proveedor que guarda el usuario y lo comparte
+// children = los componentes hijos que estarán dentro del proveedor
 export function AuthProvider({ children }) {
-  // El usuario vive en UN SOLO estado global (única fuente de verdad).
-  // Se inicializa con lo que haya en localStorage.
+  // useState = hook que crea un estado; obtenerUsuario() = valor inicial (lo que haya en localStorage)
+  // [usuario, setUsuario] = desestructuración: usuario es el valor, setUsuario es la función para cambiarlo
   const [usuario, setUsuario] = useState(obtenerUsuario())
 
-  // FUNCIÓN: iniciarSesion(datos) → guarda en localStorage Y en el estado.
+  // function = declara una función; iniciarSesion = inicia sesión con los datos del usuario
   function iniciarSesion(datos) {
-    guardarUsuario(datos) // 1) persistir en localStorage.
-    setUsuario(datos)     // 2) actualizar el estado global → redibuja a TODOS los suscriptores.
+    guardarUsuario(datos) // guarda en localStorage (persistencia entre recargas)
+    setUsuario(datos)     // actualiza el estado global (redibuja toda la app)
   }
 
-  // FUNCIÓN: salir() → cierra sesión.
+  // function = declara una función; salir = cierra la sesión
   function salir() {
-    cerrarSesion()   // 1) borrar de localStorage.
-    setUsuario(null) // 2) actualizar el estado global.
+    cerrarSesion()   // borra de localStorage
+    setUsuario(null) // actualiza el estado global a null (sin sesión)
   }
 
-  // El "valor" que compartimos: el usuario y las 2 funciones.
+  // const = declara; valor = objeto con lo que se comparte (usuario y las 2 funciones)
   const valor = { usuario, iniciarSesion, salir }
 
-  // Renderizamos el Provider con ese valor, envolviendo a los hijos.
+  // return = devuelve; AuthContext.Provider = envuelve a los hijos y les pasa "valor" para que lo puedan leer
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }
 
-// 3) Hook personalizado: useAuth() → lee el contexto fácilmente.
+// export = exporta; useAuth = hook personalizado para leer el contexto fácilmente
 export function useAuth() {
-  // "useContext(AuthContext)" = suscribirse al contexto y leer su valor.
+  // useContext(AuthContext) = lee el valor actual del contexto y lo devuelve
   return useContext(AuthContext)
 }

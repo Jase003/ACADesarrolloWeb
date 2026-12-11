@@ -1,24 +1,25 @@
-// ============================================================
-// main.jsx — punto de entrada de React.
-// ============================================================
+// Punto de entrada de React: monta la app y configura el enrutamiento.
 
-// Importar React en modo estricto (detecta errores comunes en desarrollo).
-// Importar la función para "montar" la app en el HTML.
-// Importar BrowserRouter (activa el enrutamiento de toda la app).
-// Importar el AuthProvider (el "tablón de anuncios").
-// Importar la hoja de estilos global.
-// Importar el componente principal App.
+// import = palabra que importa; StrictMode = modo estricto de React (detecta errores en desarrollo)
 import { StrictMode } from 'react'
+// import = importa; createRoot = función para montar la app en el DOM
 import { createRoot } from 'react-dom/client'
+// import = importa; BrowserRouter = enrutador de la aplicación
 import { BrowserRouter } from 'react-router'
+// import = importa; AuthProvider = proveedor del estado de autenticación
 import { AuthProvider } from './context/AuthContext.jsx'
+// import = importa los estilos globales (Tailwind)
 import './index.css'
+// import = importa el componente principal App
 import App from './App.jsx'
 
+// createRoot = crea la raíz de React; document.getElementById('root') = selecciona el elemento HTML con id "root"
+// .render = monta (dibuja) la aplicación dentro de ese elemento
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {/* AuthProvider envuelve TODA la app para que todos puedan leer el usuario. */}
+    {/* AuthProvider envuelve la app para compartir el estado de sesión */}
     <AuthProvider>
+      {/* BrowserRouter habilita el enrutamiento en toda la app */}
       <BrowserRouter>
         <App />
       </BrowserRouter>

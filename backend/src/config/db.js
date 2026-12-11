@@ -1,50 +1,21 @@
-// ============================================================
-// config/db.js
-// Propósito: crear y exportar el "pool" de conexiones a PostgreSQL.
-// ============================================================
+// Configuración y exportación del pool de conexiones a PostgreSQL.
 
-// Línea 1: importar SOLO la clase "Pool" de la librería "pg".
-// "require" = FUNCIÓN de Node.js que importa un módulo/paquete.
-// "('pg')" = ARGUMENTO (String): nombre del paquete que queremos importar.
-// "{ Pool }" = DESESTRUCTURACIÓN: del paquete "pg" tomamos únicamente la propiedad "Pool"
-//              (el paquete exporta varias cosas; solo nos interesa "Pool", que es una CLASE).
+// const = palabra que declara una constante; { Pool } = desestructuración (toma solo la clase Pool)
+// require = función que importa un módulo; "pg" = paquete cliente de PostgreSQL
 const { Pool } = require("pg");
-
-// Línea 2: cargar las variables de entorno desde el archivo ".env".
-// "require('dotenv')" = importa el paquete "dotenv".
-// ".config()" = MÉTODO (función) de dotenv que lee el archivo ".env" y copia
-//               sus valores dentro del objeto global "process.env".
+// require = importa; dotenv = paquete que lee el .env; .config() = método que lo carga
 require("dotenv").config();
 
-// Línea 3: crear el pool de conexiones.
-// "new Pool(...)" = crea una INSTANCIA (un objeto) de la clase "Pool".
-// El ARGUMENTO es un OBJETO de configuración (pares "clave: valor") con los datos de conexión.
+// const = declara; new = crea una instancia (objeto) de la clase Pool
+// Un pool mantiene varias conexiones reutilizables a la base de datos
+// new Pool({...}) recibe un objeto de configuración (pares clave: valor)
 const pool = new Pool({
-  // "host" = dirección del servidor de BD.
-  // "process.env.PGHOST" = lee la variable "PGHOST" del archivo .env.
-  // TIPO de dato: String (ej. "localhost").
-  host: process.env.PGHOST,
-
-  // "port" = puerto de conexión.
-  // "Number(...)" = FUNCIÓN que convierte un String en un Number (número).
-  // "process.env.PGPORT" = la variable viene como String desde .env, la convertimos a Number.
-  // TIPO de dato: Number (ej. 5432).
-  port: Number(process.env.PGPORT),
-
-  // "database" = nombre de la base de datos a la que nos conectamos.
-  // TIPO de dato: String (ej. "academia").
-  database: process.env.PGDATABASE,
-
-  // "user" = usuario de conexión (el superusuario).
-  // TIPO de dato: String (ej. "postgres").
-  user: process.env.PGUSER,
-
-  // "password" = contraseña del usuario.
-  // TIPO de dato: String (ej. "admin1234").
-  password: process.env.PGPASSWORD,
+  host: process.env.PGHOST,         // host = dirección del servidor de base de datos
+  port: Number(process.env.PGPORT), // port = puerto; Number() = convierte el texto a número
+  database: process.env.PGDATABASE, // database = nombre de la base de datos
+  user: process.env.PGUSER,         // user = usuario de conexión
+  password: process.env.PGPASSWORD, // password = contraseña del usuario
 });
 
-// Línea 4: exportar el pool para que otros archivos puedan usarlo.
-// "module.exports" = objeto especial de Node que define QUÉ se comparte desde este archivo.
-// "pool" = el objeto que compartimos. Luego otros harán: require('../config/db').
-module.exports = pool;
+// module.exports = objeto que se comparte al importar este archivo con require
+module.exports = pool; // exporta el pool para usarlo en el resto del backend

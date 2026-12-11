@@ -1,91 +1,70 @@
-// ============================================================
-// controllers/authController.js
-// Propósito: lógica de negocio para la autenticación (login).
-// ============================================================
+// Controlador de autenticación: lógica del login.
 
-// Línea 1: importar el pool de conexiones desde config/db.js.
-// "require" = FUNCIÓN que importa un módulo.
-// "('../config/db')" = ARGUMENTO (String): ruta relativa al archivo db.js.
-const pool = require('../config/db');
+// const = palabra que declara una constante; require = función que importa un módulo
+const pool = require('../config/db'); // pool = pool de conexiones a PostgreSQL
 
-// ------------------------------------------------------------
-// FUNCIÓN: login(req, res)
-// Maneja la lógica del endpoint POST /api/login.
-// ------------------------------------------------------------
-// "async" = palabra que marca la función como ASÍNCRONA (podrá usar "await").
-// PARÁMETROS: "req" (Object, la petición) y "res" (Object, la respuesta).
+// async = palabra que declara una función asíncrona (permite usar await); function = declara la función
+// login = maneja la ruta POST /api/login (valida credenciales y devuelve el usuario con sus permisos)
+// req = request (petición), res = response (respuesta)
 async function login(req, res) {
-  // DESESTRUCTURACIÓN: extraemos "email" y "password" del cuerpo de la petición.
-  // "req.body" = Object con el JSON que envía el cliente.
-  // TIPO: email y password son String (o undefined si el cliente no los envió).
+  // const = declara; { email, password } = desestructuración (extrae esas 2 propiedades)
+  // req.body = body (cuerpo) de la petición: los datos JSON que envió el cliente
   const { email, password } = req.body;
 
-  // Validación: si falta el email O falta el password...
-  // "!" = operador de negación ("no").
-  // "||" = operador lógico "O" (basta con que UNA condición se cumpla).
+  // if = condicional; ! = negación; || = operador lógico "o" (basta con que falte uno)
+  // "si no hay email o no hay password" (faltan datos obligatorios)
   if (!email || !password) {
-    // Código 400 (Solicitud incorrecta): faltan datos obligatorios.
-    // ".status(...)" = fija el código HTTP. ".json(...)" = envía la respuesta en JSON.
+    // return = devuelve y termina; res = respuesta; .status(400) = código HTTP 400 (solicitud incorrecta)
+    // .json() = envía la respuesta en formato JSON
     return res.status(400).json({ error: 'Email y contraseña son obligatorios' });
   }
 
-  // "try { ... } catch (err) { ... }" = estructura para controlar errores.
+  // try = intenta ejecutar el bloque; catch = captura el error si algo falla
   try {
-    // Consulta PARAMETRIZADA: buscar un usuario con ese email Y esa contraseña.
-    // "$1" y "$2" = PLACEHOLDERS que se reemplazan por los valores del arreglo, en orden.
-    // "await" = pausar hasta que la promesa de pool.query se resuelva.
+    // const = declara; result = guarda el resultado; await = espera a que se resuelva la promesa
+    // pool = pool de conexiones; .query() = método que ejecuta una consulta SQL
+    // SELECT = consulta que busca el usuario por email y contraseña (sin devolver la contraseña)
     const result = await pool.query(
-      // Seleccionamos SOLO id, nombre y email (NUNCA el password, por seguridad).
       'SELECT id, nombre, email FROM usuarios WHERE email = $1 AND password = $2',
-      // ARGUMENTO: Array con los valores de los placeholders, en orden [email, password].
-      [email, password]
+      [email, password] // $1 y $2 = placeholders reemplazados por estos valores (consulta parametrizada)
     );
 
-    // "result.rows" = Array con las filas devueltas por la consulta.
-    // ".length" = propiedad que da el NÚMERO (Number) de elementos del arreglo.
-    // "=== 0" = comparación estricta: si NO hay ninguna fila coincidente...
+    // if = condicional; .length = cantidad de filas; === 0 = "si no hay ninguna fila coincidente"
     if (result.rows.length === 0) {
-      // Código 401 (No autorizado): el email o la contraseña son incorrectos.
+      // return = devuelve; .status(401) = código HTTP 401 (credenciales inválidas); .json = responde en JSON
       return res.status(401).json({ error: 'Credenciales inválidas' });
     }
 
-    // Guardamos la primera (y única) fila del resultado.
-    // "usuario" = Object con la forma { id, nombre, email }.
+    // const = declara; usuario = variable; rows[0] = primera fila del resultado (el usuario encontrado)
     const usuario = result.rows[0];
 
-    // Segunda consulta: obtener TODOS los permisos de ese usuario.
-    // (Es la misma consulta con JOINs que usa el middleware "autorizar".)
+    // await = espera; pool.query = segunda consulta: obtiene todos los permisos del usuario (mismo JOIN que el middleware)
     const permisosResult = await pool.query(
-      // SQL que une 4 tablas para llegar del usuario a sus permisos.
       `SELECT p.clave
        FROM permisos p
        JOIN rol_permisos rp ON rp.permiso_id = p.id
        JOIN roles r ON r.id = rp.rol_id
        JOIN usuario_roles ur ON ur.rol_id = r.id
        WHERE ur.usuario_id = $1`,
-      // ARGUMENTO: Array con el id del usuario (usuario.id es Number).
-      [usuario.id]
+      [usuario.id] // $1 = se reemplaza por el id del usuario
     );
 
-    // Convertir el resultado en un Array simple con solo las claves.
-    // ".map(...)" = MÉTODO de Array que transforma cada fila (row) en su propiedad "clave".
-    // TIPO resultante: Array de String (ej. ["academia:*:*"]).
+    // const = declara; map = recorre las filas y devuelve un array con solo la propiedad "clave"
     const permisos = permisosResult.rows.map((row) => row.clave);
 
-    // Responder con código 200 (Éxito) y un JSON con los datos del usuario.
-    // El objeto incluye: id (Number), nombre (String), email (String) y permisos (Array de String).
+    // return = devuelve; .status(200) = código HTTP 200 (éxito); .json = envía la respuesta en JSON
+    // El objeto incluye: id, nombre, email y el array de permisos
     return res.status(200).json({
-      id: usuario.id,
-      nombre: usuario.nombre,
-      email: usuario.email,
-      permisos,
+      id: usuario.id,       // id del usuario
+      nombre: usuario.nombre, // nombre del usuario
+      email: usuario.email,   // email del usuario
+      permisos,               // array de permisos (strings)
     });
-  } catch (err) {
-    // Código 500 (Error interno del servidor): fallo inesperado (ej. la BD no respondió).
+  } catch (err) { // catch = si hubo un error en el try; err = objeto con el error
+    // return = devuelve; .status(500) = código HTTP 500 (error interno del servidor)
     return res.status(500).json({ error: 'Error al iniciar sesión' });
   }
 }
 
-// Exportar la función "login" dentro de un Object.
-// Así, otros archivos harán: const { login } = require('./authController');
+// module.exports = exporta un objeto con la función login
 module.exports = { login };

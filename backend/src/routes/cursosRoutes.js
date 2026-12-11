@@ -1,58 +1,31 @@
-// ============================================================
-// routes/cursosRoutes.js
-// Propósito: definir las rutas de cursos (públicas y protegidas).
-// ============================================================
+// Rutas de cursos.
 
-// Importar express y crear un Router.
-const express = require('express');
+// const = palabra que declara una constante; require = función que importa un módulo
+const express = require('express'); // express = framework web
+// express.Router() = método que crea un router (mini-enrutador para agrupar rutas)
 const router = express.Router();
 
-// Importar el middleware de autorización (función "autorizar").
-// "require('../middlewares/autorizar')" = importa la función exportada.
+// const = declara; require = importa el middleware de autorización de permisos
 const autorizar = require('../middlewares/autorizar');
 
-// Importar las 5 funciones del controlador de cursos.
-// Desestructuramos el objeto exportado para tomar las 5 funciones.
+// const = declara; { ... } = desestructuración: importa las 5 funciones del controlador de cursos
 const {
-  listarCursos,
-  obtenerCurso,
-  crearCurso,
-  editarCurso,
-  eliminarCurso,
+  listarCursos,   // función que lista todos los cursos
+  obtenerCurso,   // función que obtiene un curso con sus lecciones
+  crearCurso,     // función que crea un curso
+  editarCurso,    // función que edita un curso
+  eliminarCurso,  // función que elimina un curso
 } = require('../controllers/cursosController');
 
-// ------------------------------------------------------------
-// RUTAS PÚBLICAS (sin middleware "autorizar")
-// ------------------------------------------------------------
+// Rutas públicas (no requieren permiso)
+// router.get = define una ruta para el verbo GET
+router.get('/', listarCursos);    // GET /api/cursos: lista todos los cursos
+router.get('/:id', obtenerCurso); // GET /api/cursos/:id: detalle con lecciones
 
-// GET / → lista todos los cursos.
-// (Se montará en "/api/cursos", quedando "/api/cursos".)
-// "router.get" = MÉTODO para el verbo GET.
-// "'/'" = ARGUMENTO (String): la raíz de este router.
-// "listarCursos" = ARGUMENTO (Function): el controlador.
-router.get('/', listarCursos);
+// Rutas protegidas: autorizar(permiso) valida el permiso ANTES de ejecutar el controlador
+router.post('/', autorizar('academia:curso:crear'), crearCurso);            // POST: crear curso
+router.put('/:id', autorizar('academia:curso:editar'), editarCurso);        // PUT: editar curso
+router.delete('/:id', autorizar('academia:curso:eliminar'), eliminarCurso); // DELETE: eliminar curso
 
-// GET /:id → detalle de un curso con sus lecciones.
-// "':id'" = ARGUMENTO (String): ruta con parámetro variable ":id".
-router.get('/:id', obtenerCurso);
-
-// ------------------------------------------------------------
-// RUTAS PROTEGIDAS (con middleware "autorizar" antes del controlador)
-// ------------------------------------------------------------
-
-// POST / → crear un curso.
-// Encadenamos: primero "autorizar('academia:curso:crear')" (el guardia),
-// y si autoriza, ejecuta "crearCurso" (el cocinero).
-// "autorizar('academia:curso:crear')" = llamamos a la función "autorizar" con el permiso,
-//     y nos devuelve el middleware personalizado.
-router.post('/', autorizar('academia:curso:crear'), crearCurso);
-
-// PUT /:id → editar un curso (requiere "academia:curso:editar").
-router.put('/:id', autorizar('academia:curso:editar'), editarCurso);
-
-// DELETE /:id → eliminar un curso (requiere "academia:curso:eliminar").
-// (Solo el Administrador puede, por su comodín "academia:*:*".)
-router.delete('/:id', autorizar('academia:curso:eliminar'), eliminarCurso);
-
-// Exportar el router.
+// module.exports = exporta el router
 module.exports = router;

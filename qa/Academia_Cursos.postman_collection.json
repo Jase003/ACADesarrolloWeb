@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Academia de Cursos - QA",
-    "description": "Colección de pruebas de la API REST del proyecto ACA de Desarrollo Web.\n\nBase URL: http://localhost:3000/api\n\nUsuarios de prueba (según seed.sql):\n- Admin       → x-usuario-id: 1  (admin@academia.com / admin1234)\n- Instructor  → x-usuario-id: 2  (instructor@academia.com / instructor1234)\n- Estudiante  → x-usuario-id: 3  (estudiante@academia.com / estudiante1234)\n\nCódigos esperados: 200, 201, 400, 401, 403, 404.\n\n⚠️ Orden recomendado: ejecuta primero las pruebas de lectura y creación.\nLas destructivas (Eliminar curso / Eliminar lección) déjalas para el final,\nya que borran datos. Los IDs (1, 2, 3) asumen datos recién creados con seed.sql.",
+    "description": "Colección de pruebas de la API REST del proyecto ACA de Desarrollo Web.\n\nBase URL: http://localhost:3000/api\n\nUsuarios de prueba (según seed.sql):\n- Admin       → x-usuario-id: 1  (admin@academia.com / admin1234)\n- Instructor  → x-usuario-id: 2  (instructor@academia.com / instructor1234)\n- Estudiante  → x-usuario-id: 3  (estudiante@academia.com / estudiante1234)\n\nCódigos esperados: 200, 201, 400, 401, 403, 404.\n\nOrden recomendado: ejecuta primero las pruebas de lectura y creación, y al final las destructivas (eliminar curso/lección), ya que borran datos. Los IDs (1, 2, 3) asumen datos recién creados con seed.sql.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

@@ -1,83 +1,58 @@
-// ============================================================
-// src/index.js
-// Propósito: punto de entrada del backend (crea y enciende el servidor).
-// ============================================================
+// Punto de entrada del backend: crea el servidor Express y monta las rutas.
 
-// Línea 1: cargar las variables de entorno desde ".env".
-// "require('dotenv')" = importa el paquete dotenv.
-// ".config()" = MÉTODO que lee el archivo .env y lo carga en process.env.
-// (Se hace ANTES de todo, para que el resto del código ya tenga las variables.)
+// require = función que importa un módulo; dotenv = paquete que lee el archivo .env
+// .config() = método que carga las variables de entorno en process.env
 require('dotenv').config();
 
-// Línea 2: importar express (el framework).
-const express = require('express');
+// const = palabra que declara una constante; require = función que importa un módulo
+const express = require('express'); // express = framework web para construir la API
+const cors = require('cors');       // cors = middleware que permite peticiones desde otros orígenes
 
-// Línea 3: importar cors (para permitir peticiones desde otros orígenes).
-const cors = require('cors');
+// const = declara; require = importa; las rutas son relativas a este archivo (./routes/...)
+const authRoutes = require('./routes/authRoutes');           // router de autenticación
+const cursosRoutes = require('./routes/cursosRoutes');       // router de cursos
+const leccionesRoutes = require('./routes/leccionesRoutes'); // router de lecciones
 
-// Línea 4: importar los 3 routers (los "departamentos").
-// "require" = FUNCIÓN que importa. La ruta es relativa a este archivo.
-const authRoutes = require('./routes/authRoutes');
-const cursosRoutes = require('./routes/cursosRoutes');
-const leccionesRoutes = require('./routes/leccionesRoutes');
-
-// Línea 5: crear la aplicación (el "edificio").
-// "express()" = FUNCIÓN que devuelve una instancia de la app.
+// const = declara; express() = llama a la función express para crear la instancia de la aplicación
 const app = express();
 
-// Línea 6: aplicar el middleware global de CORS.
-// "app.use" = MÉTODO que aplica un middleware a TODAS las peticiones.
-// "cors()" = habilita el intercambio de recursos entre orígenes distintos
-//     (permite que el frontend, en otro puerto, hable con este backend).
+// app.use = aplica un middleware a TODAS las peticiones
+// cors({ origin: [...] }) = configura CORS para permitir solo estos orígenes
 app.use(cors({
   origin: [
-    'http://localhost:5173', // Entorno de desarrollo (Vite)
-    'http://localhost:4173'  // Entorno de vista previa (Vite preview, sin "/" al final)
+    'http://localhost:5173', // origen del frontend en desarrollo (Vite)
+    'http://localhost:4173'  // origen del frontend en preview (Vite)
   ]
 }));
 
-// Línea 7: aplicar el middleware global para leer JSON.
-// "express.json()" = middleware que PARSEA (interpreta) el cuerpo JSON de la petición
-//     y lo deja disponible en "req.body" (sin esto, req.body estaría vacío).
+// app.use = aplica el middleware; express.json() = parsea el cuerpo JSON de las peticiones (lo deja en req.body)
 app.use(express.json());
 
-// Línea 8: ruta de bienvenida / estado (útil para comprobar que el servidor vive).
-// "app.get" = define una ruta GET.
-// "('/')" = ARGUMENTO (String): la ruta raíz.
-// "(req, res) => { ... }" = FUNCIÓN FLECHA que maneja la petición.
+// app.get = define una ruta para el verbo GET; '/' = ruta raíz
+// (req, res) => {} = función flecha que maneja la petición (req = petición, res = respuesta)
 app.get('/', (req, res) => {
-  // Responder con un JSON de bienvenida.
+  // res.json = envía una respuesta en formato JSON
   res.json({ mensaje: 'API de Academia de Cursos funcionando 🚀' });
 });
 
-// Línea 9: MONTAR los routers (conectar los departamentos a la recepción).
-// "app.use('/api', authRoutes)" = toda ruta que empiece con "/api"
-//     se redirige al router de autenticación.
-app.use('/api', authRoutes);
+// app.use = monta un router en una ruta base
+app.use('/api', authRoutes);          // rutas de autenticación bajo /api
+app.use('/api/cursos', cursosRoutes); // rutas de cursos bajo /api/cursos
+app.use('/api', leccionesRoutes);     // rutas de lecciones bajo /api
 
-// Montar el router de cursos en "/api/cursos".
-app.use('/api/cursos', cursosRoutes);
-
-// Montar el router de lecciones en "/api" (sus rutas internas ya incluyen el resto).
-app.use('/api', leccionesRoutes);
-
-// Línea 10: middleware "atrapa-todo" para rutas que no existen.
-// Si la petición llegó hasta aquí sin que ninguna ruta la atendiera...
+// Middleware de cierre: se ejecuta si ninguna ruta anterior respondió
 app.use((req, res) => {
-  // Responder 404 (No encontrado).
+  // res.status(404) = fija el código HTTP 404 (no encontrado); .json = responde en JSON
   res.status(404).json({ error: 'Ruta no encontrada' });
 });
 
-// Línea 11: obtener el puerto desde la variable de entorno.
-// "process.env.PORT" = el puerto definido en .env (String).
-// "||" = operador lógico "O": si PORT no existe o está vacío, usa 3000 como respaldo.
+// const = declara; process.env.PORT = variable de entorno del puerto
+// || = operador lógico "o": si PORT no existe, usa 3000 por defecto
 const PORT = process.env.PORT || 3000;
 
-// Línea 12: ENCENDER el servidor.
-// "app.listen(PORT, ...)" = MÉTODO que pone el servidor a escuchar en el puerto indicado.
-// "PORT" = ARGUMENTO (Number): el puerto.
-// "() => { ... }" = FUNCIÓN FLECHA que se ejecuta cuando el servidor ya está escuchando.
+// app.listen = enciende el servidor y lo deja escuchando en el puerto indicado
+// PORT = puerto; () => {} = función flecha que se ejecuta cuando el servidor ya está escuchando
 app.listen(PORT, () => {
-  // "console.log" = imprime en la terminal (las "``" permiten insertar variables con ${}).
+  // console.log = imprime un mensaje en la terminal; `${PORT}` = inserta el valor de la variable PORT
   console.log(`Servidor escuchando en http://localhost:${PORT}`);
 });
